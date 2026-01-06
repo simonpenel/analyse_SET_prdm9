@@ -43,9 +43,9 @@ dico_protein_hmm = {}
 #df_hmm.apply(lambda row: update(row.SeqID, row, dico), axis=1)
 df_hmm.apply(lambda row: update(row.SeqID,[row['Nb SET domains'],row['SET domain start'],row['SET domain end']], dico_protein_hmm), axis=1)
 
-print(df_hmm)
-candidates = list(df_hmm.SeqID)
-print(candidates)
+# print(df_hmm)
+# candidates = list(df_hmm.SeqID)
+# print(candidates)
 
 # read  PRDM9 prediction
 print("Read prdm9 summary...")
@@ -69,6 +69,9 @@ with open(args.input, 'r') as reader:
             with open(args.output, 'w') as writer, open(args.cds,'w') as faawriter:
                 faawriter.write('>fasta ERROR DETECTED DURING GENEWISEDB\nX\n')
                 writer.write('ERROR DETECTED DURING GENEWISEDB')
+                print("ERROR DETECTED DURING GENEWISEDB")
+                SeqIO.write([],args.fasta+".prot", "fasta")
+                SeqIO.write([],args.fasta, "fasta")
             quit()
 
         if '>Results' in line:
@@ -183,9 +186,16 @@ with open(args.output, 'w') as writer, open(args.cds, 'w') as faawriter:
             print(dico_protein_hmm[elt])
             hmm_SET  = dico_protein_hmm[elt]
             if hmm_SET[0] > 1 :
-                sys.exit("Too many SET")
+                faawriter.write('>Too many SET domains\nX\n')
+                writer.write('TOO MANY SET DOMAINS')
+                print("TOO MANY SET DOMAINS")
+                SeqIO.write([],args.fasta+".prot", "fasta")
+                SeqIO.write([],args.fasta, "fasta")
+                quit()
+
         else:
-            print("not ok")
+            print("not ok : "+elt+ " is not in "+args.prediction+ " and " + args.summary)
+            flog.write("Not found in "+args.prediction+ " and " + args.summary+"\n")
             continue
             #sys.exit("ERROR")
 ## Accounting for empty lists by adding NA value
@@ -265,7 +275,8 @@ with open(args.output, 'w') as writer, open(args.cds, 'w') as faawriter:
         end_SET = hmm_SET[2] - 1
 
         if (end_SET + 1) > len(correct_protein):
-            if flag_complete == False:
+            #if flag_complete == False:
+            if flag_fs == True:
                 print("Partial sequence is too short")
             else:
                 print("Full sequence is too short")
@@ -308,7 +319,11 @@ with open(args.output, 'w') as writer, open(args.cds, 'w') as faawriter:
 
 print(SET_sequences_prot)
 print(SET_sequences_dna)
-if nb_seq_processed_long_enough > 1 :
+if nb_seq_processed_long_enough >= 1 :
+    SeqIO.write(SET_sequences_prot,args.fasta+".prot", "fasta")
+    SeqIO.write(SET_sequences_dna,args.fasta, "fasta")
+else:
+    print("No sequence to write")
     SeqIO.write(SET_sequences_prot,args.fasta+".prot", "fasta")
     SeqIO.write(SET_sequences_dna,args.fasta, "fasta")
 
