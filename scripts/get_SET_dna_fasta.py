@@ -454,7 +454,7 @@ for seqid in candidates:
 
 print(SET_sequences_dna)       
 print(SET_sequences_prot)       
-if nb_seq_processed_long_enough > 1 :
+if nb_seq_processed_long_enough >= 1 :
     SeqIO.write(SET_sequences_prot,args.output+".prot", "fasta")
     SeqIO.write(SET_sequences_dna,args.output, "fasta")
 
