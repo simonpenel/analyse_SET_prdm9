@@ -18,12 +18,10 @@ with open(args.input, 'r') as reader:
         print("Reading blast...")
         for line in reader:
             split_line = line.split('\t')
-            print(split_line)
             query = split_line[0]
             if query in queries:
                 continue
             else:
-                print("First hit")
                 f.write(line)
                 queries.append(query)
 f.close()
