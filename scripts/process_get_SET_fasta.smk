@@ -59,7 +59,8 @@ rule all:
         SET_blastout_genewise =  expand("SET_blastout/{accession}/SET_dna_genewise.blastout",accession=ACCESSNB),
         blast_first_hits=expand("SET_blastout/{accession}/SET_dna_first_hit.blastout",accession=ACCESSNB),
         blast_first_hits_genewise=expand("SET_blastout/{accession}/SET_dna_genewise_first_hit.blastout",accession=ACCESSNB),
-        sequences=expand("SET_blastout/{accession}/queries.lst",accession=ACCESSNB)
+        sequences=expand("SET_blastout/{accession}/queries.lst",accession=ACCESSNB),
+        sequences_genewise=expand("SET_blastout/{accession}/queries_genewise.lst",accession=ACCESSNB)
 # --------------------------------------
 # get_genome_seq_fasta
 # get the fasta sequence of the assembly
@@ -320,14 +321,32 @@ rule get_sequence_for_alignement:
     Get sequence for alignement
     """    
     input:
-        blast_first_hits="SET_blastout/{accession}/SET_dna_genewise_first_hit.blastout",
-        query_fasta="SET_dna_fasta/{accession}/SET_dna_genewise.fasta",
+        blast_first_hits="SET_blastout/{accession}/SET_dna_first_hit.blastout",
+        query_fasta="SET_dna_fasta/{accession}/SET_dna.fasta",
         subject_fasta="blastdb/complete_prdm9.fasta"
     output:
         sequences="SET_blastout/{accession}/queries.lst"
     shell:
         """
-        python3 ../scripts/get_sequences_for_alignment.py -i {input.blast_first_hits} -q {input.query_fasta} -s  {input.subject_fasta} -o {output} 
+        python3 ../scripts/get_sequences_for_alignment.py  -d "SET_blastout/{wildcards.accession}" -i {input.blast_first_hits} -q {input.query_fasta} -s  {input.subject_fasta} -o {output} 
+        """
+
+# -------------------------------------------------------
+# get_sequence_for_alignement_genewise
+# -------------------------------------------------------
+rule get_sequence_for_alignement_genewise:
+    """
+    Get sequence for alignement_genewise
+    """    
+    input:
+        blast_first_hits="SET_blastout/{accession}/SET_dna_genewise_first_hit.blastout",
+        query_fasta="SET_dna_fasta/{accession}/SET_dna_genewise.fasta",
+        subject_fasta="blastdb/complete_prdm9.fasta"
+    output:
+        sequences="SET_blastout/{accession}/queries_genewise.lst"
+    shell:
+        """
+        python3 ../scripts/get_sequences_for_alignment.py  -d "SET_blastout/{wildcards.accession}" -i {input.blast_first_hits} -q {input.query_fasta} -s  {input.subject_fasta} -o {output} 
         """
 
 # -------------------------------------------------------
