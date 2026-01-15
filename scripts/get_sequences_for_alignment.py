@@ -52,7 +52,9 @@ with open(args.input, 'r') as reader:
             query_sequence = dico_query_fasta[query]
             subject_sequence = dico_subject_fasta[subject]
             SeqIO.write([query_sequence,subject_sequence],args.dir+"/"+query+".fasta", "fasta")
-            subprocess.run(["clustalo","--force","-i",args.dir+"/"+query+".fasta","-o",args.dir+"/"+query+".aln"])
+            subprocess.run(["seaview","-o", args.dir+"/"+query+".aln","-align_at_protein_level","-align",args.dir+"/"+query+".fasta"])
+            subprocess.run(["seaview","-o", args.dir+"/"+query+".nucl.aln","-align",args.dir+"/"+query+".fasta"])
+            #subprocess.run(["clustalo","--force","-i",args.dir+"/"+query+".fasta","-o",args.dir+"/"+query+".aln"])
             print("process alignment "+args.dir+"/"+query+".aln")
             alignment = SeqIO.index(args.dir+"/"+query+".aln", 'fasta')
             print("ok")
